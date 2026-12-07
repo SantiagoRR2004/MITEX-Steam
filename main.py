@@ -367,10 +367,10 @@ class Orchestrator:
             self.currentDirectory, "TopSellers", "videogames.json"
         )
         with open(videogamesFile, "r", encoding="utf-8") as f:
-            videogames = json.load(f)
+            videogames: dict[int, str] = {int(k): v for k, v in json.load(f).items()}
 
         match = difflib.get_close_matches(
-            videogameName, videogames.keys(), n=1, cutoff=0.6
+            videogameName, videogames.values(), n=1, cutoff=0.6
         )  # 60% similarity threshold
         self.completeExecution[f"{datetime.now()} Node 5 Closest Match"] = match
 
@@ -413,7 +413,7 @@ class Orchestrator:
                 )
 
                 if videogameFoundName not in videogames:
-                    newVideogames[videogameFoundName] = videogameID
+                    newVideogames[videogameID] = videogameFoundName
 
             self.completeExecution[f"{datetime.now()} Node 5 New Videogames Found"] = (
                 newVideogames
@@ -421,7 +421,7 @@ class Orchestrator:
 
             # Update videogames.json
             videogames.update(newVideogames)
-            videogames = dict(sorted(videogames.items(), key=lambda x: x[0].lower()))
+            videogames = dict(sorted(videogames.items(), key=lambda x: x[1].lower()))
             with open(videogamesFile, "w", encoding="utf-8") as f:
                 json.dump(videogames, f, indent=2, ensure_ascii=False)
                 f.write("\n")
@@ -430,7 +430,7 @@ class Orchestrator:
             updateData(forceRefresh=False)
 
             match = difflib.get_close_matches(
-                videogameName, newVideogames.keys(), n=1, cutoff=0.6
+                videogameName, newVideogames.values(), n=1, cutoff=0.6
             )  # 60% similarity threshold
             self.completeExecution[
                 f"{datetime.now()} Node 5 Closest Match After Search"
@@ -464,7 +464,7 @@ class Orchestrator:
 
 
 if __name__ == "__main__":
-    # updateData(False)
+    updateData(False)
 
     currentDirectory = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(currentDirectory, "queries.json"), "r") as f:
